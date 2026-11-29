@@ -383,6 +383,190 @@
 
 Δεν έχει πραγματοποιηθεί τεκμηριωμένη συγκριτική αξιολόγηση της απόδοσης με και χωρίς Power_W. Συνεπώς, δεν αποδίδεται η απουσία του σε αποδεδειγμένη βελτίωση της απόδοσης.
 
+---
+
+## 14. Revision #4 — Mondrian Conformal Prediction
+
+### Αρχικό Πρόβλημα
+
+Η Isotonic Calibration οδηγούσε μεγάλο αριθμό παρατηρήσεων σε μηδενική πιθανότητα αστοχίας, με αποτέλεσμα το conformal quantile της κλάσης Healthy να είναι μηδενικό (`qhat_0 = 0`) και να περιορίζεται η χρησιμότητα των Prediction Sets.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+- Συγκρίθηκαν τρεις προσεγγίσεις Mondrian Conformal Prediction: Raw, Randomized και Sigmoid.
+- Η σύγκριση πραγματοποιήθηκε αποκλειστικά στο development set, με διαχωρισμό ανά System.
+- Επιλέχθηκε το Raw Mondrian Conformal, χωρίς εξωτερική βαθμονόμηση των πιθανοτήτων.
+- Διαχωρίστηκε η ερμηνεία του Prediction Set από τη δυαδική απόφαση βάσει κόστους.
+- Προστέθηκε η κατάσταση `REVIEW_REQUIRED` για τα κενά Prediction Sets.
+
+### Αποτελέσματα
+
+| Metric | Raw | Randomized | Sigmoid |
+| --- | ---: | ---: | ---: |
+| Overall Coverage | 90.27% | 90.12% | 90.32% |
+| Class 0 Coverage | 90.25% | 90.13% | 90.31% |
+| Class 1 Coverage | 90.24% | 88.90% | 90.00% |
+| Mean Prediction Set Size | 0.9178 | 0.9146 | 0.9183 |
+| Singleton Rate | 91.78% | 91.46% | 91.83% |
+| Empty Set Rate | 8.22% | 8.54% | 8.17% |
+| Ambiguous Set Rate | 0.00% | 0.00% | 0.00% |
+
+Η επιλογή Raw Mondrian βασίστηκε στην κάλυψη ανά κλάση και στη συγκριτική αξιολόγηση των πιθανοτήτων του §7.2, χωρίς να αποδίδεται σε αποδεδειγμένη στατιστική υπεροχή.
+
+Τα τελικά conformal quantiles του αποθηκευμένου μοντέλου είναι:
+
+- `qhat_0 = 0.00085625`
+- `qhat_1 = 0.81185377`
+
+Η δυαδική απόφαση και το Prediction Set αποτελούν διαφορετικές εξόδους. Το `send_to_agent2` καθορίζεται αποκλειστικά από το Cost-Sensitive Threshold, ενώ οι περιπτώσεις `UNCERTAIN` και `REVIEW_REQUIRED` απαιτούν ξεχωριστό μηχανισμό διαχείρισης, ο οποίος δεν έχει ακόμη υλοποιηθεί.
+
+Η ονομαστική κάλυψη παραμένει 90%, χωρίς να τεκμηριώνεται ανεξάρτητη εγγύηση κάλυψης σε νέα συστήματα.
+
+### Σημεία στον Κώδικα
+
+- §7.2 — Probability Calibration Comparison.
+- §9 — Mondrian Conformal Prediction και σύγκριση μεθόδων.
+- §9.3–9.4 — Τελικό μοντέλο και conformal quantiles.
+- §12.3 — Prediction Sets, Uncertainty Status και Agent 2 Routing.
+
+
+---
+
+## 15. Revision #4 — Αποφυγή Test Set Leakage
+
+### Αρχικό Πρόβλημα
+
+Οι μεθοδολογικές επιλογές σχετικά με το Class Imbalance, το Hyperparameter Tuning και το Probability Calibration πραγματοποιούνταν πριν από τον διαχωρισμό του test set, με αποτέλεσμα να χρησιμοποιούνται πληροφορίες από τα συστήματα της τελικής αξιολόγησης.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+- Ο διαχωρισμός development/test μεταφέρθηκε στο Τμήμα 3, αμέσως μετά το Target Definition.
+- Η σύγκριση μοντέλων, το Hyperparameter Tuning, το Probability Calibration και η επιλογή Threshold πραγματοποιούνται αποκλειστικά σε development δεδομένα.
+- Προστέθηκαν έλεγχοι μη επικάλυψης των Systems.
+- Το development set διαχωρίστηκε περαιτέρω σε τρία group-disjoint subsets για εκπαίδευση, επιλογή Threshold και Conformal Calibration.
+- Η τελική αξιολόγηση περιορίστηκε σε development δεδομένα, καθώς το αρχικό test set είχε χρησιμοποιηθεί σε προηγούμενες εκδόσεις.
+
+### Τελικό Αποτέλεσμα
+
+Οι μεθοδολογικές επιλογές της νέας υλοποίησης πραγματοποιούνται χωρίς χρήση του test set.
+
+Το test set χρησιμοποιείται για τη δημιουργία reference cases μετά την οριστικοποίηση του μοντέλου, αποκλειστικά για ελέγχους συνέπειας του deployment.
+
+Λόγω της προηγούμενης χρήσης του, δεν παρουσιάζεται ως πραγματικά ανεξάρτητο σύνολο τελικής αξιολόγησης. Για ανεξάρτητη επικύρωση απαιτούνται νέα δεδομένα.
+
+### Σημεία στον Κώδικα
+
+- §3.2 — Group-Disjoint Development and Test Split.
+- §4–§8 — Development-Only Model Selection.
+- §9.3–9.4 — Final Model Definition and Fitting.
+- §10.1–10.2 — Development-Only Evaluation.
+- §12.1–12.2 — Reference Cases and Group Separation Verification.
+
+
+---
+
+## 16. Revision #4 — Επιλογή Plain XGBoost
+
+### Αρχικό Πρόβλημα
+
+Παρότι το Plain XGBoost παρουσίαζε καλύτερα αποτελέσματα στη σύγκριση των στρατηγικών Class Imbalance, το τελικό μοντέλο χρησιμοποιούσε Weighted XGBoost χωρίς επαρκή αιτιολόγηση.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+- Επαναλήφθηκε η σύγκριση των στρατηγικών αποκλειστικά στο development set.
+- Πραγματοποιήθηκε σύγκριση Plain και Weighted XGBoost σε πέντε διαφορετικούς group-disjoint διαχωρισμούς.
+- Η αξιολόγηση βασίστηκε στο Recall και στο κόστος μετά την εφαρμογή Cost-Sensitive Threshold, με λόγο κόστους 10:1.
+
+### Αποτελέσματα
+
+| Metric | Plain XGBoost | Weighted XGBoost |
+| --- | ---: | ---: |
+| Mean Recall | 0.9480 | 0.9513 |
+| Mean Precision | 0.5460 | 0.5087 |
+| Mean Cost per 1000 | 48.9377 | 53.0779 |
+| Std Cost per 1000 | 12.1835 | 10.4588 |
+| Mean Brier Score | 0.0086 | 0.0086 |
+| Mean False Negatives | 2.4 | 2.2 |
+| Mean False Positives | 41.0 | 48.4 |
+
+Το Plain XGBoost παρουσίασε περίπου 7.8% χαμηλότερο μέσο κόστος, διατηρώντας παρόμοιο Recall, και χαμηλότερο κόστος στις τέσσερις από τις πέντε επαναλήψεις.
+
+### Τελικό Αποτέλεσμα
+
+Επιλέχθηκε το Plain XGBoost (`scale_pos_weight = 1.0`), ενώ το διαφορετικό κόστος των λανθασμένων αποφάσεων αντιμετωπίζεται μέσω του Cost-Sensitive Threshold.
+
+Η επιλογή βασίζεται στα εμπειρικά αποτελέσματα της σύγκρισης και όχι σε αποδεδειγμένη στατιστική υπεροχή.
+
+### Σημεία στον Κώδικα
+
+- §4.4 — Class Imbalance Strategy Comparison.
+- §4.5–4.7 — Development-Only Cost Comparison.
+- §9.3–9.4 — Final Raw XGBoost Model.
+- §12.1 — Final Model Packaging.
+
+
+---
+
+## 17. Revision #4 — Automated Deployment Regression Testing
+
+### Αρχικό Πρόβλημα
+
+Το αρχικό `test_agent1.py` λειτουργούσε ως Smoke Test, χωρίς να επιβεβαιώνει ότι οι προβλέψεις του αποθηκευμένου μοντέλου παρέμεναν ίδιες με εκείνες του notebook.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+**1. Δημιουργία Reference Cases**
+
+- Δημιουργήθηκε το αρχείο `reference_cases.json` με 100 περιπτώσεις από το test set.
+- Περιλαμβάνονται υγιείς παρατηρήσεις, αστοχίες, ελλιπείς θερμοκρασιακές μετρήσεις και περιπτώσεις κοντά στο Threshold.
+- Αποθηκεύονται οι αναμενόμενες έξοδοι του τελικού μοντέλου.
+
+**2. Αυτοματοποιημένο Regression Test**
+
+Το `test_agent1.py` συγκρίνει τις εξόδους του `predict_failure()` με τις αποθηκευμένες τιμές:
+
+- Failure Probability, με απόλυτη ανοχή `1e-6`.
+- Prediction.
+- Prediction Set.
+- Uncertainty Status.
+- Cost-Sensitive Threshold.
+- Agent 2 Routing.
+- Conformal Alpha.
+
+Σε περίπτωση ασυμφωνίας εμφανίζεται η περίπτωση που απέτυχε και η εκτέλεση τερματίζεται με `sys.exit(1)`.
+
+**3. Εσκεμμένη Αποτυχία του Regression Test**
+
+- Το Threshold του αποθηκευμένου μοντέλου τροποποιήθηκε προσωρινά από 0.08 σε 0.99.
+- Το Regression Test εντόπισε ασυμφωνία στην πρώτη περίπτωση και επέστρεψε Exit Code 1.
+- Το αρχικό μοντέλο επαναφέρθηκε και το Regression Test εκτελέστηκε ξανά επιτυχώς.
+
+### Αποτελέσματα
+
+| Test | Result |
+| --- | --- |
+| Reference Cases | 100/100 PASS |
+| Intentional Threshold Error | DETECTED |
+| Restored Model Verification | 100/100 PASS |
+| Machine Type Compatibility | PASS |
+| Input Validation | PASS |
+
+### Τελικό Αποτέλεσμα
+
+Το Deployment Package διαθέτει πλέον αυτοματοποιημένο Regression Test, το οποίο εκτελείται ανεξάρτητα από το notebook.
+
+Οι έλεγχοι επιβεβαιώνουν τη συνέπεια των προβλέψεων και όχι την ανεξάρτητη προβλεπτική απόδοση του μοντέλου.
+
+### Σημεία στον Κώδικα
+
+- §12.1 — Reference Case Generation.
+- §14.1 — Standalone Automated Regression Test.
+- §14.2–14.3 — Dependencies and Regression Test Execution.
+- §15.8 — Intentional Regression Failure Test.
+- §16.1 — Final Deployment Package Export.
+
+---
+
 
 
 
