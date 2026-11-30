@@ -97,17 +97,33 @@ Learned preprocessing operations are fitted within the corresponding training su
 
 ## 4. Methodology
 
+
 ### 4.1 Group-Aware Data Splitting
 
-The dataset is partitioned into development and test subsets using machine-level group separation.
+The dataset is initially partitioned into development and test subsets using machine-level group separation.
 
-The final development pipeline uses three mutually group-disjoint subsets:
+All model selection, hyperparameter optimization, probability calibration comparisons, and conformal method comparisons are performed exclusively on the development set.
 
-1. Model training and hyperparameter optimization.
-2. Cost-sensitive threshold selection.
-3. Mondrian conformal calibration.
+The final model development pipeline uses three mutually group-disjoint development subsets.
 
-This separation prevents the same machine groups from being reused across these three final fitting stages.
+| Dataset | Systems | Observations |
+| --- | ---: | ---: |
+| Final Training Set | 48 | 3941 |
+| Threshold Selection Set | 24 | 2038 |
+| Conformal Calibration Set | 24 | 2017 |
+| Final Test Set | 24 | 1985 |
+| Total | 120 | 9981 |
+
+The development set contains 96 Systems and 7996 observations.
+
+There is no System overlap between the four final subsets.
+
+The final test evaluation is performed using the frozen deployment model, without subsequent model optimization.
+
+The test set was exposed during previous revisions and therefore cannot be considered a pristine independent validation dataset.
+
+**Notebook references:** Sections 3.2, 9.3–9.4, 10.1 and 17.1–17.4.
+
 
 ### 4.2 Model Development
 
@@ -161,6 +177,7 @@ The assumed cost ratio is:
 
 Threshold selection is performed exclusively on a dedicated development subset.
 
+
 ### 4.5 Mondrian Conformal Prediction
 
 Class-conditional Mondrian conformal prediction is used to quantify predictive uncertainty.
@@ -169,39 +186,70 @@ The nonconformity score is defined as:
 
 **s(x,y) = 1 − p̂(y | x)**
 
-Class-specific conformal quantiles are estimated from a separate development calibration subset.
+Class-specific conformal quantiles are estimated from a separate development calibration subset containing 24 Systems.
 
-The resulting prediction set may contain:
+The nominal conformal coverage level is 90%, corresponding to:
+
+**α = 0.10**
+
+The final conformal configuration is:
+
+| Parameter | Value |
+| --- | ---: |
+| Conformal alpha | 0.10 |
+| Healthy class quantile (qhat_0) | 0.0008562469 |
+| Failure class quantile (qhat_1) | 0.8118537664 |
+| Nominal class-conditional coverage | 90% |
+
+In general, a conformal prediction set may contain:
 
 - Only `NO FAILURE`.
 - Only `FAILURE`.
 - Both class labels.
 - No class labels.
 
-The nominal conformal coverage level is 90%, corresponding to:
+However, under the final conformal configuration:
 
-**α = 0.10**
+**qhat_0 + qhat_1 ≈ 0.81271 < 1**
+
+Therefore, the class inclusion regions do not overlap, and ambiguous prediction sets cannot occur.
+
+Empty prediction sets represent the uncertainty region in which neither class satisfies its class-specific inclusion criterion.
+
+These cases are assigned the `REVIEW_REQUIRED` status.
+
+The conformal prediction set remains independent of the cost-sensitive binary decision.
 
 Formal coverage guarantees depend on the relevant exchangeability assumptions.
 
-The development notebook is organized into 16 parts, covering the complete workflow from data preparation to standalone deployment.
+The empirical coverage achieved during the final test evaluation is reported in Section 10.
 
-The development notebook covers:
+**Notebook references:** Sections 9.3C, 9.3E–9.3G, 9.4 and 12.3.
 
-1. Data preparation, feature engineering, pipeline construction and group-disjoint data splitting (1, 2, 3).
-2. Class imbalance handling, baseline model comparison and hyperparameter optimization (4, 5, 6).
-3. Probability calibration comparison and reliability assessment (7).
-4. Cost-sensitive decision analysis, final threshold selection and statistical uncertainty estimation (8, 10).
-5. Mondrian conformal prediction, uncertainty quantification and final model fitting (9).
-6. Development-only evaluation, scientific visualizations and random failure stress testing (11, 13).
-7. Model serialization, standalone inference, automated regression testing, deployment consistency and package export (12, 14, 15, 16).
+
+
+### 4.6 Notebook Structure
+
+The notebook is organized into 18 parts, covering the complete workflow from data preparation to standalone deployment, final frozen-model evaluation and scientific limitations.
+
+The notebook covers:
+
+1. Data preparation, feature engineering, pipeline construction and group-disjoint data splitting (Parts 1, 2, 3).
+2. Class imbalance handling, baseline model comparison and hyperparameter optimization (Parts 4, 5, 6).
+3. Probability calibration comparison and reliability assessment (Part 7).
+4. Cost-sensitive decision analysis, final threshold selection and statistical uncertainty estimation (Parts 8, 10).
+5. Mondrian conformal prediction, uncertainty quantification and final model fitting (Part 9).
+6. Scientific visualizations, development evaluation and random failure stress testing (Parts 11, 13).
+7. Model serialization, standalone inference, automated regression testing, deployment consistency and package export (Parts 12, 14, 15, 16).
+8. Final frozen-model test evaluation and cluster bootstrap confidence intervals (Part 17).
+9. Scientific limitations of the final Agent 1 implementation (Part 18).
 
 The final deployed model combines pipeline-based preprocessing, temperature difference feature engineering, Plain XGBoost classification, raw probability estimation, Mondrian conformal prediction and cost-sensitive decision-making.
 
-The notebook documents the complete experimental methodology and development results, while the standalone package provides a reusable inference interface with automated regression testing.
-
+The notebook documents the complete experimental methodology, development results, final test evaluation and scientific limitations, while the standalone package provides a reusable inference interface with automated regression testing.
 
 ---
+
 
 ## 5. Final Model Configuration
 
@@ -220,9 +268,19 @@ The notebook documents the complete experimental methodology and development res
 | Nominal conformal coverage | 90% |
 | Cost ratio (FN:FP) | 10:1 |
 | Selected decision threshold | 0.08 |
-| Validation status | Development only |
+| Validation status | Final frozen-model test evaluation completed |
+| Final test Systems | 24 |
+| Historical test exposure | Yes |
 
 The model, preprocessing pipeline, decision threshold, and conformal quantiles are stored together in the serialized deployment package.
+
+The frozen deployment model was evaluated on 24 held-out Systems without subsequent modification of its parameters.
+
+The test set was exposed during previous revisions and therefore cannot be considered a pristine independent validation dataset.
+
+The serialized deployment package remains unchanged.
+
+**Notebook references:** Sections 9.4, 10.1, 12.1 and 17.1–17.4.
 
 ---
 
@@ -297,6 +355,7 @@ where:
 
 The selected decision threshold is **t\* = 0.08**.
 
+
 ### 8.2 Uncertainty Interpretation
 
 | Prediction Set | Uncertainty Status |
@@ -308,7 +367,30 @@ The selected decision threshold is **t\* = 0.08**.
 
 The cost-sensitive binary decision and the conformal prediction set represent separate outputs.
 
-A failure may be flagged by the cost-sensitive threshold even when the conformal prediction set is empty or ambiguous.
+Under the final Raw Mondrian configuration, the sum of the class-specific conformal quantiles is less than 1.
+
+Consequently, ambiguous prediction sets cannot occur with the current model, although the UNCERTAIN status remains supported by the inference interface.
+
+Empty prediction sets represent the uncertainty region and are assigned the REVIEW_REQUIRED status.
+
+A failure may be flagged by the cost-sensitive threshold even when the conformal prediction set is empty.
+
+During the final frozen-model test evaluation:
+
+| Metric | Result |
+| --- | ---: |
+| Singleton Rate | 87.91% |
+| Empty Set Rate | 12.09% |
+| Ambiguous Set Rate | 0.00% |
+| REVIEW_REQUIRED Rate | 12.09% |
+
+The observed REVIEW_REQUIRED rate corresponds to approximately 121 cases requiring additional review per 1,000 observations.
+
+This additional workload and its associated operational cost should be considered by the future Agent 3.
+
+The external review mechanism has not yet been implemented.
+
+**Notebook references:** Sections 9.3G, 9.4, 12.3, 17.2 and 17.3.
 
 ### 8.3 Agent Routing Policy
 
@@ -347,7 +429,11 @@ Detailed testing procedures are available in the [deployment documentation](Agen
 
 ## 10. Scientific Results
 
-All results presented in this section are derived from development experiments. They do not represent independent final test performance.
+This section presents both development experiments and the final frozen-model test evaluation.
+
+Sections 10.1–10.6 report development results, while Section 10.7 presents the final test evaluation.
+
+Development results should not be interpreted as independent test performance.
 
 ### 10.1 Model Selection
 
@@ -476,25 +562,143 @@ The small sample size limits the interpretation and generalizability of these fi
 
 **Notebook reference:** Section 13.2.
 
+
+### 10.7 Final Frozen-Model Test Evaluation
+
+The frozen Agent 1 deployment model was evaluated on 1985 observations from 24 held-out Systems.
+
+No retraining, hyperparameter tuning, probability calibration, threshold optimization or conformal quantile adjustment was performed during or after the final evaluation.
+
+#### Evaluation Configuration
+
+| Parameter | Value |
+| --- | --- |
+| Test Systems | 24 |
+| Test Observations | 1985 |
+| Development/Test System Overlap | 0 |
+| Fixed Decision Threshold | 0.08 |
+| Cost Ratio (FN:FP) | 10:1 |
+| Conformal Alpha | 0.10 |
+| Bootstrap Replicates | 2000 |
+| Confidence Level | 95% |
+
+#### Confusion Matrix
+
+| Actual / Predicted | No Failure | Failure |
+| --- | ---: | ---: |
+| No Failure | 1890 | 38 |
+| Failure | 3 | 54 |
+
+#### Final Test Results
+
+| Metric | Estimate | 95% CI Lower | 95% CI Upper |
+| --- | ---: | ---: | ---: |
+| Precision | 0.5870 | 0.4545 | 0.7143 |
+| Recall | 0.9474 | 0.8793 | 1.0000 |
+| Total Cost | 68.0000 | 34.0000 | 109.0000 |
+| Cost per 1000 Observations | 34.2569 | 17.0980 | 54.0297 |
+| Overall Coverage | 0.8660 | 0.8252 | 0.8995 |
+| Class 0 Coverage | 0.8651 | 0.8221 | 0.9002 |
+| Class 1 Coverage | 0.8947 | 0.8000 | 0.9605 |
+| REVIEW_REQUIRED Rate | 0.1209 | 0.0881 | 0.1604 |
+
+The confidence intervals were estimated using 2000 cluster bootstrap replicates, resampling entire Systems with replacement.
+
+All bootstrap replicates were valid. Bootstrap estimation was performed using the stored predictions without repeating model inference.
+
+#### Interpretation
+
+The frozen model detected 54 out of 57 actual failure observations, achieving a Recall of 94.74%.
+
+The total empirical misclassification cost was:
+
+**C = 10 × 3 + 1 × 38 = 68**
+
+The observed overall and class-specific conformal coverage rates were below the nominal 90% target.
+
+The REVIEW_REQUIRED rate was 12.09%, corresponding to approximately 121 cases requiring additional review per 1000 observations.
+
+#### Scientific Validity
+
+The test set was exposed during previous revisions and therefore cannot be considered a pristine independent validation dataset.
+
+The reported confidence intervals quantify sampling variability conditional on the frozen model and do not account for historical test exposure or model training uncertainty.
+
+The SHA-256 fingerprint of the serialized model was verified before and after the evaluation.
+
+All results are reported as observed, without subsequent model optimization.
+
+**Notebook references:** Sections 17.1–17.4.
+
 ---
+
+---
+
 
 ## 11. Scientific Limitations
 
-- The current model is evaluated at the development stage and is not validated for production deployment.
-- The test partition was previously accessed during development and is not a pristine independent final holdout.
-- Exploratory data analysis includes full-dataset descriptive visualizations. Final model fitting, threshold selection and conformal calibration are restricted to development data.
+### 11.1 Limited Training Data
+
+The final XGBoost model is trained on 48 out of the 120 available Systems (40%).
+
+The remaining Systems are allocated to threshold selection (24), conformal calibration (24), and final test evaluation (24).
+
+This separation reduces the amount of data available for final model training but is necessary for the adopted split-conformal and threshold-selection methodology.
+
+### 11.2 Random Failure Detection
+
+Random failures are excluded from the supervised binary classification task and evaluated separately through a development-only stress test.
+
+Only 1 out of 12 Random Failure observations was detected, corresponding to a detection rate of 8.33%.
+
+The current model therefore demonstrates limited capability in detecting random failure events.
+
+### 11.3 Historical Test Set Exposure
+
+Although the final test set is System-disjoint from the development set, it was exposed during previous revisions.
+
+Consequently, it cannot be considered a pristine independent validation dataset.
+
+The final frozen-model evaluation was completed without subsequent model optimization.
+
+Further validation on previously unseen Systems is required.
+
+### 11.4 Empirical Conformal Coverage
+
+| Metric | Final Test Result |
+| --- | ---: |
+| Nominal Coverage Target | 90.00% |
+| Overall Coverage | 86.60% |
+| Class 0 Coverage | 86.51% |
+| Class 1 Coverage | 89.47% |
+| REVIEW_REQUIRED Rate | 12.09% |
+
+The observed conformal coverage rates are below the nominal 90% target.
+
+Group-disjoint splitting alone does not establish a formal conformal coverage guarantee for unseen machines.
+
+The REVIEW_REQUIRED rate represents an additional operational workload that should be considered by the future Agent 3.
+
+### 11.5 Additional Methodological and Deployment Limitations
+
+- Exploratory data analysis includes full-dataset descriptive visualizations.
+- Final model fitting, threshold selection and conformal calibration are restricted to development data.
 - No external probability calibration is applied to the deployed model.
-- Group-disjoint splitting alone does not establish a formal conformal coverage guarantee for unseen machines.
-- The selected threshold minimizes empirical cost among the evaluated candidates, under an assumed cost ratio.
-- Random failure detection remains limited.
+- The selected threshold minimizes empirical cost among the evaluated candidates under an assumed cost ratio.
+- The final evaluation includes only 24 test Systems, limiting the generalizability of the results.
+- Bootstrap confidence intervals quantify sampling variability conditional on the frozen model and do not account for model training uncertainty or historical test exposure.
 - Physical operating limits and out-of-distribution detection are not explicitly implemented.
 - The external uncertainty review mechanism remains to be implemented.
+- The model has not been validated for industrial production deployment.
 
-**Current validation status: DEVELOPMENT ONLY.**
+**Current validation status: FINAL FROZEN-MODEL TEST EVALUATION COMPLETED — HISTORICAL TEST EXPOSURE ACKNOWLEDGED.**
 
 Further methodological and deployment limitations are documented in the [deployment README](Agent_1_pack/README.md).
 
+**Notebook references:** Sections 3.1–3.2, 9.3–9.4, 10.1, 13.2, 17.1–17.4 and 18.1.
+
 ---
+
 
 ## 12. Future Work
 
