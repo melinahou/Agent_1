@@ -16,17 +16,17 @@
 **1. Εξαίρεση των Random Failures**
 - Οι εγγραφές RNF εξαιρούνται από την εκπαίδευση μέσω της συνάρτησης `define_target()`.
 - Ο Agent 1 επικεντρώνεται στις υπόλοιπες κατηγορίες αστοχίας.
-- **Σημείο στον κώδικα:** Τμήμα 3 — Target Definition and Failure Label Preparation.
+- **Σημείο στον κώδικα:** Τμήμα 3.1 — Target Definition and Failure Label Preparation.
 
 **2. Αξιολόγηση Ανθεκτικότητας (Robustness Assessment)**
 - Οι εξαιρούμενες RNF χρησιμοποιούνται σε ξεχωριστό Stress Test.
 - Καταγράφονται η πιθανότητα αστοχίας, η απόφαση και η αβεβαιότητα του μοντέλου.
-- **Σημείο στον κώδικα:** Τμήμα 13.2 — Robustness Assessment Using Excluded Random Failures.
+- **Σημείο στον κώδικα:** Τμήμα 13.2 — Random Failure Stress Test (Development Only).
 
 **3. Διαχείριση Tool Wear**
 - Το `Tool_wear_min` διατηρείται ως χαρακτηριστικό εισόδου.
 - Δεν δημιουργείται το παράγωγο χαρακτηριστικό `Torque_x_Wear` στην τρέχουσα υλοποίηση.
-- **Σημεία στον κώδικα:** Τμήματα 1.1 και 3.
+- **Σημεία στον κώδικα:** Τμήματα 0, 1.1 και 3.1.
 
 ### Τελικό Αποτέλεσμα
 Ο Agent 1 εκπαιδεύεται χωρίς τις RNF, οι οποίες εξετάζονται ξεχωριστά, ενώ το Tool Wear αξιοποιείται ως χαρακτηριστικό εισόδου.
@@ -50,7 +50,7 @@
 - Το Pipeline χρησιμοποιείται στο `GridSearchCV` και στις διαδικασίες αξιολόγησης.
 - Οι μετασχηματισμοί προσαρμόζονται στα training folds και εφαρμόζονται στα αντίστοιχα validation folds.
 - Χρησιμοποιείται `GroupKFold` για τον διαχωρισμό των δεδομένων ανά σύστημα.
-- **Σημεία στον κώδικα:** Τμήματα 4, 6 και 7.
+- **Σημεία στον κώδικα:** Τμήματα 2.2, 4.2, 4.4, 5.1, 6.1–6.3 και 7.1–7.2.
 
 ### Τελικό Αποτέλεσμα
 Η προεπεξεργασία πραγματοποιείται μέσα στα training folds, περιορίζοντας τον κίνδυνο Data Leakage κατά το Cross-Validation.
@@ -73,12 +73,12 @@
 **2. Συνέπεια κατά το Tuning και Calibration**
 - Το Feature Engineering αποτελεί μέρος του `build_pipeline()`.
 - Το ίδιο Pipeline χρησιμοποιείται κατά το Hyperparameter Tuning και το Probability Calibration.
-- **Σημεία στον κώδικα:** Τμήματα 2.2, 6.3 και 7.
+- **Σημεία στον κώδικα:** Τμήματα 2.1–2.2, 6.1, 6.3, 7.1 και 9.3–9.4.
 
 **3. Συνέπεια του Deployment**
 - Το τελικό μοντέλο αποθηκεύεται μαζί με τα απαραίτητα στοιχεία προεπεξεργασίας.
 - Πραγματοποιούνται έλεγχοι συμφωνίας των προβλέψεων μεταξύ notebook και deployment.
-- **Σημεία στον κώδικα:** Τμήματα 12 και 15.
+- **Σημεία στον κώδικα:** Τμήματα 2.4, 12.1–12.3, 15.1–15.2 και 15.4–15.7.
 
 ### Τελικό Αποτέλεσμα
 Η χρήση κοινής λογικής Feature Engineering και Pipeline διατηρεί σταθερή τη διαδικασία επεξεργασίας των χαρακτηριστικών, από την εκπαίδευση έως το Deployment.
@@ -285,13 +285,13 @@
 **1. Εφαρμογή GroupKFold**
 - Χρησιμοποιήθηκε `GroupKFold` με ομαδοποίηση βάσει της μεταβλητής `System`.
 - Οι παρατηρήσεις κάθε συστήματος διατηρούνται στο ίδιο fold, χωρίς επικάλυψη μεταξύ Training και Validation.
-- **Σημεία στον κώδικα:** Τμήματα 3 και 4.2.
+- **Σημεία στον κώδικα:** Τμήματα 3.1, 3.2 και 4.2.
 
 **2. Ενσωμάτωση στην Αξιολόγηση**
 - Το `GroupKFold` χρησιμοποιείται στη σύγκριση μοντέλων και στρατηγικών Class Imbalance.
 - Εφαρμόζεται επίσης στο Nested Cross-Validation και στο Hyperparameter Tuning.
 - Περιλαμβάνονται έλεγχοι που επιβεβαιώνουν ότι τα Training και Validation Groups δεν επικαλύπτονται.
-- **Σημεία στον κώδικα:** Τμήματα 4.4, 5 και 6.
+- **Σημεία στον κώδικα:** Τμήματα 4.2, 4.4, 5.1, 6.1–6.3, 7.1 και 9.3.
 
 ### Τελικό Αποτέλεσμα
 
@@ -835,12 +835,12 @@ Random Failure Group Separation: VERIFIED.
 - Ο Agent 1 χρησιμοποιεί τα Type, Air_temperature_K, Process_temperature_K, Rotational_speed_rpm, Torque_Nm και Tool_wear_min.
 - Το FeatureEngineer υπολογίζει επιπλέον το Temp_diff_K.
 - Το Power_W δεν περιλαμβάνεται στο training pipeline.
-- **Σημεία στον κώδικα:** Τμήματα 0, 1.1, 2.2 και 3.
+- **Σημεία στον κώδικα:** Τμήματα 0, 1.1, 2.2, 3.1 και 12.1.
 
 **2. Χρήση του Power_W στην Ανάλυση**
 - Το Power_W υπολογίζεται από τη ροπή και την περιστροφική ταχύτητα, σύμφωνα με τη σχέση P = T·ω.
 - Χρησιμοποιείται στην Exploratory Data Analysis και στις οπτικοποιήσεις, όχι ως είσοδος του εκπαιδευμένου μοντέλου.
-- **Σημείο στον κώδικα:** Τμήμα 11.1.
+- **Σημεία στον κώδικα:** Τμήματα 11.1 και 11.2.
 
 ### Τελικό Αποτέλεσμα
 
@@ -851,177 +851,163 @@ Random Failure Group Separation: VERIFIED.
 ---
 
 
+## 14. Revision #4 — Mondrian Conformal Prediction
 
-## 12. Random Failure Stress Test (RNF)
+### Παρατήρηση Καθηγητή
 
-### Αρχικό Πρόβλημα
+Η χρήση Isotonic Calibration δημιουργούσε εκφυλισμένο conformal quantile για την κλάση Healthy (`qhat_0 = 0`).
 
-Οι Random Failures δεν παρουσιάζουν σαφή προβλέψιμα μοτίβα στα διαθέσιμα χαρακτηριστικά των αισθητήρων.
-
-Για τον λόγο αυτό εξαιρούνται από το supervised binary classification target και αξιολογούνται ξεχωριστά μέσω Stress Test.
+Απαιτήθηκε συγκριτική αξιολόγηση εναλλακτικών μεθόδων Mondrian Conformal Prediction.
 
 ### Διορθώσεις που Υλοποιήθηκαν
 
-- Επιλέχθηκαν αποκλειστικά παρατηρήσεις Random Failures από development Systems.
-- Προστέθηκαν assertions που επιβεβαιώνουν τη μη επικάλυψη με τα test Systems.
-- Οι προβλέψεις πραγματοποιήθηκαν μέσω του τελικού αποθηκευμένου μοντέλου, χρησιμοποιώντας την κλάση `Agent1FailureDetector`.
-- Χρησιμοποιήθηκε το σταθερό Cost-Sensitive Threshold 0.08.
-- Καταγράφηκαν η πιθανότητα αστοχίας, η δυαδική απόφαση και η ένδειξη αβεβαιότητας.
-- Ως περιπτώσεις αβεβαιότητας καταγράφονται οι καταστάσεις `UNCERTAIN` και `REVIEW_REQUIRED`.
-
-### Αποτελέσματα Random Failure Stress Test
-
-| Metric | Result |
-| --- | ---: |
-| Random Failure Samples | 12 |
-| Detected Random Failures | 1 |
-| Undetected Random Failures | 11 |
-| Detection Rate | 8.33% |
-| Uncertain Predictions | 1 |
-| Uncertainty Rate | 8.33% |
-
-Random Failure Group Separation: VERIFIED.
-
-### Ερμηνεία Αποτελεσμάτων
-
-Το τελικό μοντέλο ανίχνευσε μόνο μία από τις δώδεκα παρατηρήσεις Random Failures.
-
-Το αποτέλεσμα αναδεικνύει την περιορισμένη δυνατότητα του Agent 1 να ανιχνεύει τυχαίες αστοχίες, οι οποίες ενδέχεται να μην είναι προβλέψιμες από τα διαθέσιμα χαρακτηριστικά των αισθητήρων.
-
-Η χαμηλή ανιχνευσιμότητα δεν αποκρύπτεται και δεν παρουσιάζεται ως επιτυχής αντιμετώπιση των Random Failures.
-
-Επιπλέον, το μικρό μέγεθος του δείγματος περιορίζει τη δυνατότητα γενίκευσης των αποτελεσμάτων.
-
-Το συγκεκριμένο Stress Test πραγματοποιείται αποκλειστικά σε development Systems και δεν αποτελεί ανεξάρτητη αξιολόγηση της ικανότητας ανίχνευσης Random Failures.
+- Συγκρίθηκαν οι μέθοδοι Raw, Randomized και Sigmoid Mondrian Conformal.
+- Η σύγκριση πραγματοποιήθηκε αποκλειστικά στο development set, μέσω πέντε group-disjoint επαναλήψεων.
+- Επιλέχθηκε το Raw Mondrian Conformal, χωρίς εξωτερική βαθμονόμηση πιθανοτήτων.
+- Χρησιμοποιήθηκε ξεχωριστό Conformal Calibration Set αποτελούμενο από 24 Systems.
+- Υπολογίστηκαν διαφορετικά conformal quantiles ανά κλάση, με `alpha = 0.10`.
 
 ### Τελικό Αποτέλεσμα
 
-Οι Random Failures παραμένουν εκτός του supervised classification target και εξετάζονται ξεχωριστά ως επιστημονικός περιορισμός του Agent 1.
+Τα τελικά conformal quantiles είναι:
 
-Τα αποτελέσματα του Stress Test δεν χρησιμοποιούνται για μεταγενέστερη προσαρμογή του τελικού μοντέλου.
+- `qhat_0 = 0.0008562469156458974`
+- `qhat_1 = 0.8118537664413452`
 
-### Σημεία στον Κώδικα
+Το προηγούμενο πρόβλημα του μηδενικού conformal quantile αντιμετωπίστηκε.
 
+Η αναλυτική σύγκριση των τριών μεθόδων, τα αποτελέσματα κάλυψης και η τελική λογική των Prediction Sets παρουσιάζονται στην παρατήρηση 5 του παρόντος αρχείου.
+
+### Σημεία στον Κώδικα του Notebook
+
+- §7.2 — Probability Calibration Comparison.
+- §9.2A–9.2B — Conformal Score Diagnostics and Ties.
+- §9.3A–9.3C — Repeated Group-Disjoint Conformal Evaluation.
+- §9.3D–9.3E — Minority Class Stability and Method Selection.
+- §9.3F — Conformal Results Interpretation.
+- §9.4 — Final Model Fitting and Conformal Quantiles.
+- §12.1 — Final Model Packaging.
+- §12.3 — Deployment Prediction and Uncertainty Logic.
+
+---
+
+
+
+
+## 15. Revision #4 — Αποφυγή Test Set Leakage
+
+### Παρατήρηση Καθηγητή
+
+Το test set έπρεπε να απομονωθεί πριν από τις διαδικασίες σύγκρισης μοντέλων, Hyperparameter Tuning, Probability Calibration και επιλογής Threshold.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+**1. Αρχικός διαχωρισμός δεδομένων**
+
+Χρησιμοποιήθηκε GroupShuffleSplit με ομαδοποίηση βάσει της μεταβλητής System.
+
+| Dataset | Systems | Observations |
+| --- | ---: | ---: |
+| Development Set | 96 | 7996 |
+| Test Set | 24 | 1985 |
+
+Προστέθηκαν assertions που επιβεβαιώνουν ότι δεν υπάρχει επικάλυψη Systems μεταξύ των δύο συνόλων.
+
+**2. Development-Only Model Selection**
+
+Οι διαδικασίες Class Imbalance Comparison, Baseline Comparison, Nested Cross-Validation, Hyperparameter Tuning, Probability Calibration και επιλογής Conformal Method πραγματοποιούνται αποκλειστικά στο development set.
+
+**3. Τελικός διαχωρισμός δεδομένων**
+
+| Dataset | Systems | Observations |
+| --- | ---: | ---: |
+| Final Training Set | 48 | 3941 |
+| Threshold Selection Set | 24 | 2038 |
+| Conformal Calibration Set | 24 | 2017 |
+| Final Test Set | 24 | 1985 |
+
+Τα τέσσερα σύνολα είναι διαχωρισμένα σε επίπεδο System.
+
+**4. Χρήση του Test Set**
+
+Μετά την οριστικοποίηση του μοντέλου, το test set χρησιμοποιήθηκε για:
+
+- Δημιουργία Reference Cases για το Deployment Regression Test.
+- Ελέγχους συνέπειας μεταξύ Notebook και Deployment Package.
+- Τελική αξιολόγηση του παγωμένου μοντέλου.
+- Υπολογισμό Cluster Bootstrap Confidence Intervals.
+
+Δεν χρησιμοποιήθηκε για μεταγενέστερη επιλογή ή προσαρμογή των παραμέτρων του τελικού μοντέλου.
+
+### Επιστημονικές Διευκρινίσεις
+
+Η αρχική περιγραφική Exploratory Data Analysis πραγματοποιείται πριν από τον διαχωρισμό των δεδομένων.
+
+Επιπλέον, το test set είχε εκτεθεί σε προηγούμενες revisions και συνεπώς δεν αποτελεί pristine independent validation dataset.
+
+Η προηγούμενη έκθεση καταγράφεται ρητά ως επιστημονικός περιορισμός.
+
+### Τελικό Αποτέλεσμα
+
+Η τρέχουσα διαδικασία επιλογής και εκπαίδευσης του μοντέλου πραγματοποιείται αποκλειστικά στο development set.
+
+Τα τελικά αποτελέσματα αξιολόγησης παρουσιάζονται στην παρατήρηση 11 του παρόντος αρχείου.
+
+### Σημεία στον Κώδικα του Notebook
+
+- §1.3 — Exploratory Data Analysis.
 - §3.1 — Target Definition and Failure Label Preparation.
 - §3.2 — Group-Disjoint Development and Test Split.
-- §12.3 — Standalone Inference Interface.
-- §13.2 — Random Failure Stress Test (Development Only).
+- §4.1–4.7 — Class Imbalance Handling and Group-Safe Evaluation.
+- §5.1 — Baseline Model Comparison.
+- §6.1–6.3 — Nested Cross-Validation and Hyperparameter Tuning.
+- §7.1–7.2 — Probability Calibration.
+- §8.1–8.5 — Development Cost Analysis and Exploratory Bootstrap.
+- §9.3–9.4 — Final Development Subsets and Model Fitting.
+- §10.1–10.2 — Threshold Selection and Development Cluster Bootstrap.
+- §11.1–11.2 — Exploratory and Development Figures.
+- §12.1–12.2 — Final Model Packaging and Group Separation Verification.
+- §15.1–15.8 — Deployment Consistency and Regression Testing.
+- §17.1–17.4 — Final Frozen Model Test Evaluation.
 - §18.1 — Scientific Limitations.
 
 ---
 
 
-
-## 15. Scientific Limitations — Revision #5
-
-### 15.1 Limited Training Data
-
-Το τελικό μοντέλο εκπαιδεύεται σε 48 από τα 120 διαθέσιμα Systems (40%).
-
-Τα υπόλοιπα Systems κατανέμονται ως εξής:
-
-- Threshold Selection: 24 Systems.
-- Conformal Calibration: 24 Systems.
-- Final Test Evaluation: 24 Systems.
-
-Η ανάγκη διατήρησης ξεχωριστών συνόλων για την επιλογή του threshold και το split-conformal calibration περιορίζει τον αριθμό των διαθέσιμων Systems για την εκπαίδευση του τελικού μοντέλου.
-
-Ο περιορισμός αυτός αποτελεί μεθοδολογικό συμβιβασμό μεταξύ της ποσότητας των δεδομένων εκπαίδευσης και του διαχωρισμού των διαδικασιών εκπαίδευσης, calibration και αξιολόγησης.
-
-**Σημεία στον κώδικα:** §3.2, §9.3–9.4 και §10.1.
-
-### 15.2 Random Failure Detection
-
-Οι Random Failures εξαιρούνται από το supervised binary classification target και αξιολογούνται ξεχωριστά μέσω Stress Test.
-
-Το τελικό μοντέλο ανίχνευσε μόνο 1 από τις 12 παρατηρήσεις Random Failures (8.33%).
-
-Η χαμηλή ανιχνευσιμότητα αναδεικνύει τον περιορισμό του μοντέλου στην πρόβλεψη τυχαίων αστοχιών που ενδέχεται να μην παρουσιάζουν προβλέψιμα μοτίβα στα διαθέσιμα χαρακτηριστικά των αισθητήρων.
-
-**Σημεία στον κώδικα:** §3.1 και §13.2.
-
-### 15.3 Historical Test Exposure
-
-Παρότι το τελικό test set είναι πλήρως διαχωρισμένο από το development set σε επίπεδο System, είχε εκτεθεί σε προηγούμενες revisions.
-
-Συνεπώς, δεν αποτελεί pristine independent validation dataset.
-
-Η τελική αξιολόγηση πραγματοποιήθηκε με το παγωμένο Deployment Package, χωρίς μεταγενέστερη προσαρμογή του μοντέλου.
-
-Για πλήρως ανεξάρτητη επικύρωση απαιτείται αξιολόγηση σε νέα, προηγουμένως μη χρησιμοποιημένα Systems.
-
-**Σημεία στον κώδικα:** §3.2 και §17.1–17.4.
-
-### 15.4 Empirical Conformal Coverage and Review Workload
-
-Η τελική αξιολόγηση του παγωμένου μοντέλου έδωσε:
-
-| Metric | Result |
-| --- | ---: |
-| Nominal Coverage Target | 90.00% |
-| Overall Coverage | 86.60% |
-| Class 0 Coverage | 86.51% |
-| Class 1 Coverage | 89.47% |
-| REVIEW_REQUIRED Rate | 12.09% |
-
-Η παρατηρούμενη εμπειρική κάλυψη βρίσκεται κάτω από τον ονομαστικό στόχο του 90%.
-
-Επιπλέον, το REVIEW_REQUIRED Rate αντιστοιχεί σε περίπου 121 περιπτώσεις προς έλεγχο ανά 1000 παρατηρήσεις.
-
-Ο πρόσθετος φόρτος ελέγχων και το αντίστοιχο λειτουργικό κόστος πρέπει να ληφθούν υπόψη κατά τη μελλοντική ανάπτυξη του Agent 3.
-
-Ο μηχανισμός διαχείρισης αυτών των περιπτώσεων δεν έχει ακόμη υλοποιηθεί.
-
-**Σημεία στον κώδικα:** §9.3G, §17.2–17.3.
-
-### Τελικό Αποτέλεσμα
-
-Οι επιστημονικοί περιορισμοί του Agent 1 καταγράφονται ρητά στο §18.1 — Scientific Limitations του Notebook.
-
-Τα αποτελέσματα παρουσιάζονται χωρίς απόκρυψη των αποκλίσεων από τους επιθυμητούς στόχους και χωρίς μεταγενέστερη βελτιστοποίηση του παγωμένου μοντέλου.
-
----
-
 ## 16. Revision #4 — Επιλογή Plain XGBoost
 
-### Αρχικό Πρόβλημα
+### Παρατήρηση Καθηγητή
 
-Παρότι το Plain XGBoost παρουσίαζε καλύτερα αποτελέσματα στη σύγκριση των στρατηγικών Class Imbalance, το τελικό μοντέλο χρησιμοποιούσε Weighted XGBoost χωρίς επαρκή αιτιολόγηση.
+Παρότι το Plain XGBoost παρουσίαζε καλύτερα αποτελέσματα σε ορισμένες μετρικές της σύγκρισης Class Imbalance, το τελικό μοντέλο χρησιμοποιούσε Weighted XGBoost χωρίς επαρκή αιτιολόγηση.
 
 ### Διορθώσεις που Υλοποιήθηκαν
 
-- Επαναλήφθηκε η σύγκριση των στρατηγικών αποκλειστικά στο development set.
+- Επαναλήφθηκε η σύγκριση των στρατηγικών Class Imbalance αποκλειστικά στο development set.
 - Πραγματοποιήθηκε σύγκριση Plain και Weighted XGBoost σε πέντε διαφορετικούς group-disjoint διαχωρισμούς.
-- Η αξιολόγηση βασίστηκε στο Recall και στο κόστος μετά την εφαρμογή Cost-Sensitive Threshold, με λόγο κόστους 10:1.
-- Η συγκριτική αξιολόγηση του §4.7 πραγματοποιήθηκε με Sigmoid Calibration και για τα δύο μοντέλα, ενώ η τελική επιλογή χρήσης Raw probabilities προέκυψε από τη σύγκριση του §7.2.
-
-### Αποτελέσματα
-
-| Metric | Plain XGBoost | Weighted XGBoost |
-| --- | ---: | ---: |
-| Mean Recall | 0.9480 | 0.9513 |
-| Mean Precision | 0.5460 | 0.5087 |
-| Mean Cost per 1000 | 48.9377 | 53.0779 |
-| Std Cost per 1000 | 12.1835 | 10.4588 |
-| Mean Brier Score | 0.0086 | 0.0086 |
-| Mean False Negatives | 2.4 | 2.2 |
-| Mean False Positives | 41.0 | 48.4 |
-
-Το Plain XGBoost παρουσίασε περίπου 7.8% χαμηλότερο μέσο κόστος, διατηρώντας παρόμοιο Recall, και χαμηλότερο κόστος στις τέσσερις από τις πέντε επαναλήψεις.
+- Η αξιολόγηση βασίστηκε στο Recall και στο κόστος λανθασμένων αποφάσεων, με λόγο κόστους 10:1.
+- Στη συγκριτική αξιολόγηση χρησιμοποιήθηκε Sigmoid Calibration και για τα δύο μοντέλα.
+- Η τελική επιλογή χρήσης Raw probabilities προέκυψε από τη ξεχωριστή σύγκριση Probability Calibration.
 
 ### Τελικό Αποτέλεσμα
 
-Επιλέχθηκε το Plain XGBoost (`scale_pos_weight = 1.0`), ενώ το διαφορετικό κόστος των λανθασμένων αποφάσεων αντιμετωπίζεται μέσω του Cost-Sensitive Threshold.
+Το Plain XGBoost παρουσίασε περίπου 7.8% χαμηλότερο μέσο κόστος, διατηρώντας παρόμοιο Recall.
+
+Επιλέχθηκε επομένως το Plain XGBoost (`scale_pos_weight = 1.0`), χωρίς SMOTE.
+
+Το διαφορετικό κόστος των λανθασμένων αποφάσεων αντιμετωπίζεται μέσω του Cost-Sensitive Threshold 0.08.
 
 Η επιλογή βασίζεται στα εμπειρικά αποτελέσματα της σύγκρισης και όχι σε αποδεδειγμένη στατιστική υπεροχή.
 
-### Σημεία στον Κώδικα
+Οι αναλυτικοί συγκριτικοί πίνακες και η τελική διαμόρφωση του μοντέλου παρουσιάζονται στην παρατήρηση 9 του παρόντος αρχείου.
+
+### Σημεία στον Κώδικα του Notebook
 
 - §4.4 — Class Imbalance Strategy Comparison.
 - §4.5–4.7 — Development-Only Cost Comparison.
-- §9.3–9.4 — Final Raw XGBoost Model.
+- §7.1–7.2 — Probability Calibration Comparison.
+- §9.3–9.4 — Final Raw Mondrian Model.
+- §10.1 — Final Cost Threshold Selection.
 - §12.1 — Final Model Packaging.
-
 
 ---
 
@@ -1170,7 +1156,274 @@ Random Failure Group Separation: VERIFIED.
 ---
 
 
+## 20. Revision #5 — Response Documentation Cleanup
 
+### Παρατήρηση Καθηγητή
+
+Το response_to_supervisor.md περιείχε αποτελέσματα προηγούμενων revisions που δεν αντιστοιχούσαν πλέον στην τρέχουσα υλοποίηση του Agent 1.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+- Επικαιροποιήθηκαν τα αποτελέσματα της σύγκρισης Class Imbalance.
+- Επικαιροποιήθηκε η επιλογή Probability Calibration.
+- Διορθώθηκαν οι αναφορές στο τελικό Cost-Sensitive Threshold.
+- Επικαιροποιήθηκαν τα αποτελέσματα Mondrian Conformal Prediction, Cluster Bootstrap και Random Failure Stress Test.
+- Διατηρήθηκε η αρίθμηση των προηγούμενων παρατηρήσεων του καθηγητή.
+- Επανεξετάστηκαν οι παραπομπές στις αντίστοιχες ενότητες του Notebook.
+
+### Τρέχουσα Διαμόρφωση
+
+| Parameter | Current Configuration |
+| --- | --- |
+| Classifier | Plain XGBoost |
+| Probability Calibration | None (Raw) |
+| Conformal Method | Raw Mondrian |
+| Conformal Alpha | 0.10 |
+| Cost-Sensitive Threshold | 0.08 |
+| Cost Ratio (FN:FP) | 10:1 |
+
+### Σημεία στον Κώδικα του Notebook
+
+- §4.4–4.7 — Class Imbalance and Cost Comparison.
+- §7.2 — Probability Calibration Comparison.
+- §9.3–9.4 — Final Raw Mondrian Model.
+- §10.1 — Final Cost Threshold Selection.
+- §10.2 — Development Cluster Bootstrap.
+- §12.1 — Final Model Packaging.
+- §13.2 — Random Failure Stress Test.
+- §17.1–17.4 — Final Frozen Model Test Evaluation.
+
+### Τελικό Αποτέλεσμα
+
+Η τεκμηρίωση επικαιροποιήθηκε ώστε να αντιστοιχεί στην τρέχουσα υλοποίηση του Agent 1, χωρίς αλλαγή των παραμέτρων του παγωμένου μοντέλου.
+
+---
+
+
+## 21. Revision #5 — Final Frozen Model Test Evaluation
+
+### Παρατήρηση Καθηγητή
+
+Απαιτήθηκε μία τελική αξιολόγηση του παγωμένου μοντέλου στις 24 μηχανές του test set, χωρίς μεταγενέστερη τροποποίηση των παραμέτρων του.
+
+Ζητήθηκε η παρουσίαση των Precision, Recall, Cost, Conformal Coverage ανά κλάση και REVIEW_REQUIRED Rate, με Cluster Bootstrap Confidence Intervals ανά System.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+- Φορτώθηκε το ήδη αποθηκευμένο Deployment Package.
+- Επιβεβαιώθηκε η απουσία επικάλυψης Systems μεταξύ development και test set.
+- Αξιολογήθηκαν 1985 παρατηρήσεις από 24 Systems.
+- Διατηρήθηκε σταθερό το Cost-Sensitive Threshold στο 0.08.
+- Διατηρήθηκαν σταθερά τα conformal quantiles και το alpha = 0.10.
+- Πραγματοποιήθηκαν 2000 Cluster Bootstrap επαναλήψεις με επαναδειγματοληψία ολόκληρων Systems.
+- Τα Bootstrap Confidence Intervals υπολογίστηκαν από τις ήδη αποθηκευμένες προβλέψεις, χωρίς επανάληψη του model inference.
+- Επιβεβαιώθηκε η ακεραιότητα του αποθηκευμένου μοντέλου μέσω SHA-256 πριν και μετά την αξιολόγηση.
+
+### Confusion Matrix
+
+| Actual / Predicted | No Failure | Failure |
+| --- | ---: | ---: |
+| No Failure | 1890 | 38 |
+| Failure | 3 | 54 |
+
+### Final Test Results
+
+| Metric | Estimate | 95% Cluster Bootstrap CI |
+| --- | ---: | --- |
+| Precision | 0.5870 | [0.4545, 0.7143] |
+| Recall | 0.9474 | [0.8793, 1.0000] |
+| Total Cost | 68.0000 | [34.0000, 109.0000] |
+| Cost per 1000 | 34.2569 | [17.0980, 54.0297] |
+| Overall Coverage | 0.8660 | [0.8252, 0.8995] |
+| Class 0 Coverage | 0.8651 | [0.8221, 0.9002] |
+| Class 1 Coverage | 0.8947 | [0.8000, 0.9605] |
+| REVIEW_REQUIRED Rate | 0.1209 | [0.0881, 0.1604] |
+
+Και οι 2000 Bootstrap επαναλήψεις ήταν έγκυρες.
+
+### Ερμηνεία Αποτελεσμάτων
+
+Το τελικό μοντέλο ανίχνευσε 54 από τις 57 πραγματικές παρατηρήσεις αστοχίας, επιτυγχάνοντας Recall 94.74%.
+
+Καταγράφηκαν 3 False Negatives και 38 False Positives.
+
+Η εμπειρική συνολική κάλυψη του Mondrian Conformal Prediction ήταν 86.60%, ενώ η κάλυψη ανά κλάση ήταν 86.51% και 89.47%.
+
+Οι παρατηρούμενες τιμές κάλυψης είναι χαμηλότερες από τον ονομαστικό στόχο του 90%.
+
+Το ποσοστό REVIEW_REQUIRED ήταν 12.09%.
+
+### Επιστημονικές Διευκρινίσεις
+
+- Το test set είχε εκτεθεί σε προηγούμενες revisions και δεν αποτελεί pristine independent validation dataset.
+- Τα Confidence Intervals αποτυπώνουν τη δειγματοληπτική αβεβαιότητα υπό το συγκεκριμένο παγωμένο μοντέλο και όχι την αβεβαιότητα εκπαίδευσης ή την επίδραση της προηγούμενης έκθεσης του test set.
+- Ο περιορισμένος αριθμός των 24 test Systems περιορίζει τη γενικευσιμότητα των αποτελεσμάτων.
+- Δεν πραγματοποιήθηκε μεταγενέστερο retraining, tuning, calibration, threshold optimization ή conformal quantile adjustment.
+
+### Σημεία στον Κώδικα του Notebook
+
+- §3.2 — Development and Test Set Separation.
+- §12.1 — Final Model Packaging.
+- §12.3 — Standalone Prediction Interface.
+- §17.1 — Frozen Model and Test Set Verification.
+- §17.2 — Final Held-Out Test Evaluation (Frozen Package).
+- §17.3 — Test Set Cluster Bootstrap (95% CI).
+- §17.4 — Final Test Results and Scientific Limitations.
+
+### Τελικό Αποτέλεσμα
+
+Η τελική αξιολόγηση ολοκληρώθηκε χωρίς τροποποίηση του παγωμένου μοντέλου.
+
+Τα αποτελέσματα παρουσιάζονται όπως προέκυψαν, χωρίς μεταγενέστερη βελτιστοποίηση.
+
+---
+
+
+## 22. Revision #5 — Interpretation of Empty Prediction Sets and REVIEW_REQUIRED Policy
+
+### Παρατήρηση Καθηγητή
+
+Απαιτήθηκε η ερμηνεία των κενών Prediction Sets που προκύπτουν από το Mondrian Conformal Prediction και η αποσαφήνιση του πρόσθετου φόρτου ελέγχων που θα πρέπει να διαχειριστεί ο Agent 3.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+Προστέθηκε ξεχωριστή ενότητα ερμηνείας της αβεβαιότητας στο Notebook (§9.3G).
+
+Τα τελικά conformal quantiles είναι:
+
+- `qhat_0 = 0.0008562469156458974`
+- `qhat_1 = 0.8118537664413452`
+
+Ισχύει:
+
+`qhat_0 + qhat_1 ≈ 0.81271 < 1`
+
+Επομένως, οι περιοχές αποδοχής των δύο κλάσεων δεν επικαλύπτονται και δεν μπορούν να προκύψουν ambiguous prediction sets με την τελική διαμόρφωση του μοντέλου.
+
+Το κενό Prediction Set αποτελεί τη ζώνη αβεβαιότητας, στην οποία καμία από τις δύο κλάσεις δεν ικανοποιεί το αντίστοιχο conformal inclusion criterion.
+
+Στις περιπτώσεις αυτές επιστρέφεται η κατάσταση `REVIEW_REQUIRED`.
+
+### Αποτελέσματα
+
+| Metric | Value |
+| --- | ---: |
+| Mean Development Empty Set Rate | 8.22% |
+| Final Test Singleton Rate | 87.91% |
+| Final Test Empty Set Rate | 12.09% |
+| Final Test Ambiguous Set Rate | 0.00% |
+| Final Test REVIEW_REQUIRED Rate | 12.09% |
+| 95% Cluster Bootstrap CI for REVIEW_REQUIRED | [8.81%, 16.04%] |
+
+### Σύνδεση με τον Agent 3
+
+Με βάση τα αποτελέσματα του τελικού test set, περίπου 121 ανά 1000 παρατηρήσεις απαιτούν πρόσθετο έλεγχο.
+
+Ο μελλοντικός Agent 3 θα πρέπει να λαμβάνει υπόψη:
+
+- Τον πρόσθετο φόρτο ελέγχων.
+- Το κόστος διαχείρισης της αβεβαιότητας.
+- Την ανάγκη περαιτέρω αξιολόγησης των περιπτώσεων REVIEW_REQUIRED.
+
+Η κατάσταση REVIEW_REQUIRED αποτελεί ξεχωριστή πληροφορία από την Cost-Sensitive Binary Decision.
+
+Δεν τροποποιεί το threshold 0.08 ούτε την υπάρχουσα πολιτική δρομολόγησης προς τον Agent 2.
+
+Ο μηχανισμός διαχείρισης των πρόσθετων ελέγχων από τον Agent 3 δεν έχει ακόμη υλοποιηθεί.
+
+### Σημεία στον Κώδικα του Notebook
+
+- §9.3C — Repeated Development Conformal Evaluation.
+- §9.3F — Conformal Results Interpretation.
+- §9.3G — Interpretation of Empty Prediction Sets and Review Policy.
+- §9.4 — Final Model and Conformal Quantiles.
+- §12.3 — Prediction Set and Uncertainty Status Logic.
+- §17.2 — Final Test Evaluation.
+- §17.3 — Test Set Cluster Bootstrap.
+
+### Τελικό Αποτέλεσμα
+
+Η δημιουργία κενών Prediction Sets ερμηνεύεται ως συνέπεια της επιλεγμένης μεθοδολογίας Mondrian Conformal Prediction και όχι ως προγραμματιστικό σφάλμα.
+
+Ο πρόσθετος φόρτος ελέγχων ποσοτικοποιήθηκε και καταγράφηκε ως παράμετρος που θα πρέπει να ληφθεί υπόψη κατά τη μελλοντική ανάπτυξη του Agent 3.
+
+---
+
+
+## 23. Revision #5 — Scientific Limitations
+
+### Παρατήρηση Καθηγητή
+
+Απαιτήθηκε η συγκεντρωτική καταγραφή των επιστημονικών περιορισμών της τελικής υλοποίησης του Agent 1.
+
+### Διορθώσεις που Υλοποιήθηκαν
+
+Προστέθηκε ξεχωριστή ενότητα Scientific Limitations στο Notebook (§18.1).
+
+#### 1. Limited Training Data
+
+Το τελικό μοντέλο εκπαιδεύεται σε 48 από τα 120 διαθέσιμα Systems (40%).
+
+| Dataset | Systems |
+| --- | ---: |
+| Final Training Set | 48 |
+| Threshold Selection Set | 24 |
+| Conformal Calibration Set | 24 |
+| Final Test Set | 24 |
+| Total | 120 |
+
+Ο συγκεκριμένος διαχωρισμός περιορίζει τα διαθέσιμα δεδομένα εκπαίδευσης, αλλά είναι απαραίτητος για την επιλεγμένη μεθοδολογία ανεξάρτητης επιλογής threshold και split-conformal calibration.
+
+**Σημεία στον κώδικα του Notebook:** §3.2, §9.3–9.4 και §10.1.
+
+#### 2. Random Failure Detection
+
+Οι Random Failures εξαιρούνται από τον στόχο της επιβλεπόμενης δυαδικής ταξινόμησης και αξιολογούνται ξεχωριστά μέσω Stress Test.
+
+Ανιχνεύθηκε μόνο 1 από τις 12 παρατηρήσεις Random Failure, με Detection Rate 8.33%.
+
+Το αποτέλεσμα αναδεικνύει την περιορισμένη δυνατότητα του μοντέλου να ανιχνεύει τυχαίες αστοχίες που ενδέχεται να μην είναι προβλέψιμες από τα διαθέσιμα χαρακτηριστικά.
+
+**Σημεία στον κώδικα του Notebook:** §3.1 και §13.2.
+
+#### 3. Historical Test Set Exposure
+
+Παρότι το τελικό test set είναι διαχωρισμένο από το development set σε επίπεδο System, είχε εκτεθεί σε προηγούμενες revisions.
+
+Επομένως, δεν μπορεί να θεωρηθεί pristine independent validation dataset.
+
+Η τελική αξιολόγηση πραγματοποιήθηκε χωρίς μεταγενέστερη τροποποίηση του παγωμένου μοντέλου.
+
+Απαιτείται περαιτέρω αξιολόγηση σε προηγουμένως μη χρησιμοποιημένα Systems.
+
+**Σημεία στον κώδικα του Notebook:** §3.2 και §17.1–17.4.
+
+#### 4. Empirical Conformal Coverage
+
+| Metric | Final Test Result |
+| --- | ---: |
+| Nominal Coverage Target | 90.00% |
+| Overall Coverage | 86.60% |
+| Class 0 Coverage | 86.51% |
+| Class 1 Coverage | 89.47% |
+| REVIEW_REQUIRED Rate | 12.09% |
+
+Η εμπειρική κάλυψη στο τελικό test set είναι χαμηλότερη από τον ονομαστικό στόχο του 90%.
+
+Επιπλέον, το ποσοστό REVIEW_REQUIRED αντιπροσωπεύει πρόσθετο λειτουργικό φόρτο, ο οποίος θα πρέπει να ληφθεί υπόψη κατά τη μελλοντική ανάπτυξη του Agent 3.
+
+**Σημεία στον κώδικα του Notebook:** §9.3G, §17.2 και §17.3.
+
+### Συγκεντρωτική Τεκμηρίωση
+
+- §17.4 — Final Test Results and Scientific Limitations.
+- §18.1 — Scientific Limitations.
+
+### Τελικό Αποτέλεσμα
+
+Οι επιστημονικοί περιορισμοί της τελικής υλοποίησης καταγράφονται ρητά, χωρίς απόκρυψη δυσμενών αποτελεσμάτων ή υπερεκτίμηση της γενικευσιμότητας του μοντέλου.
+
+---
 
 
 
