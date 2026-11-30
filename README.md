@@ -704,6 +704,8 @@ Further methodological and deployment limitations are documented in the [deploym
 
 The next stages of the research include:
 
+- Extension of Agent 1 to Remaining Useful Life (RUL) prediction using the NASA C-MAPSS dataset,
+  deep learning architectures and conformal uncertainty quantification.
 - Development of Agent 2 for multi-label fault diagnosis.
 - Development of Agent 3 for maintenance decision-making and cost optimization.
 - Integration of the three agents into a unified predictive maintenance framework.
