@@ -269,7 +269,10 @@ and generalizability of these results.
 - Group-disjoint splitting alone does not establish
   a formal coverage guarantee for unseen machines.
 
-- Validation status: DEVELOPMENT ONLY.
+- Validation status: Final frozen-model test evaluation completed on 24 held-out Systems.
+- Historical test exposure: Acknowledged.
+- Production validation: Not performed.
+- The serialized deployment model remains unchanged.
 
 - The independent test set was previously accessed
   during model development and is therefore not
