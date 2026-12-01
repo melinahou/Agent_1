@@ -675,7 +675,7 @@ Further validation on previously unseen Systems is required.
 
 The observed conformal coverage rates are below the nominal 90% target.
 
-Group-disjoint splitting alone does not establish a formal conformal coverage guarantee for unseen machines.
+The theoretical coverage guarantee of split-conformal prediction relies on exchangeability between calibration and test observations. Since conformal calibration and final testing are performed on two disjoint groups of 24 Systems each, potential within-System dependencies and between-System heterogeneity may violate observation-level exchangeability. Consequently, the nominal 90% coverage is not formally guaranteed, and empirical coverage may fall below the nominal target.
 
 The REVIEW_REQUIRED rate represents an additional operational workload that should be considered by the future Agent 3.
 
